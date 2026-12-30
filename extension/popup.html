@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <title>Yandex Mail Cleaner</title>
+  <link rel="stylesheet" href="popup.css" />
+  <header>
+    <img src="icons/48.png" width="40" height="40" alt="" />
+    <div>
+      <h1>Yandex Mail Cleaner</h1>
+      <small>Frenzy! &nbsp; / &nbsp; v4.0.0</small>
+    </div>
+  </header>
+  <main>
+    <section>
+      <label
+        ><strong id="status">Фильтр включён</strong
+        ><input
+          type="checkbox"
+          id="enabled"
+          role="switch"
+          aria-label="Включить фильтр"
+      /></label>
+      <p id="count" aria-live="polite">Проверяем вкладку…</p>
+    </section>
+    <fieldset>
+      <legend>Скрывать в почте</legend>
+      <label
+        >Верхний баннер<input type="checkbox" id="banner" role="switch"
+      /></label>
+      <label
+        >Правую колонку<input type="checkbox" id="sidebar" role="switch"
+      /></label>
+      <label
+        >Акции Яндекс Диска<input type="checkbox" id="promo" role="switch"
+      /></label>
+    </fieldset>
+    <label
+      >Уведомления о скрытии<input type="checkbox" id="notices" role="switch"
+    /></label>
+  </main>
+  <footer>
+    <a href="https://mail.yandex.ru/" target="_blank" rel="noopener noreferrer"
+      >Открыть почту</a
+    ><a
+      href="https://github.com/hemophilia112/Yandex-Mail-Cleaner"
+      target="_blank"
+      rel="noopener noreferrer"
+      >GitHub</a
+    >
+  </footer>
+  <script src="popup.js"></script>
+</html>
