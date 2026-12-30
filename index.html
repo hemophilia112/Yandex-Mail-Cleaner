@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1016">
+<title>Yandex Mail Cleaner — Яндекс Почта без баннеров</title>
+<meta name="description" content="Скрой верхний баннер и правую колонку в Яндекс Почте. Бесплатное расширение для Chrome и Brave или скрипт Tampermonkey.">
+<link rel="icon" href="extension/icons/48.png">
+<style>
+:root{color-scheme:dark;--mint:#6df7d4;--muted:#aabac8;--line:#ffffff1c;--panel:#141d26}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:34px}
+body{margin:0;background:radial-gradient(ellipse 820px 460px at 50% 520px,#123833,transparent),#0a1016;color:#f3f8fa;font:16px/1.55 "Segoe UI",Arial,sans-serif}
+header,main,footer{width:min(1120px,92%);margin:auto}
+header,nav,.brand,footer,.actions,.bar,.choice,.address,.guidehead{display:flex;align-items:center}
+header,footer,.guidehead{justify-content:space-between}
+header{height:82px;border-bottom:1px solid var(--line)}
+.brand{gap:11px;font-size:19px;font-weight:700;letter-spacing:-.6px}
+nav{gap:28px;color:var(--muted);font-size:14px}
+a{color:inherit;text-decoration:none}a:hover{color:var(--mint)}
+button{font:inherit;cursor:pointer;border:none;color:inherit;background:none}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #a4cdfc;outline-offset:4px}
+.hero{text-align:center;padding:62px 0 32px}
+.version{font-size:12px;color:var(--mint);letter-spacing:1.6px;text-transform:uppercase;font-weight:600}
+.version:before{content:"";display:inline-block;width:7px;height:7px;background:var(--mint);border-radius:100%;margin:0 9px 1px 0;box-shadow:0 0 12px #6df7d484}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(42px,6vw,82px);line-height:1.04;letter-spacing:-.06em;margin:18px 0 22px;text-wrap:balance}
+em{font-style:normal;color:var(--mint)}
+.hero p{color:#bac9d2;font-size:clamp(16px,1.6vw,20px);max-width:640px;margin:auto;text-wrap:balance}
+.actions{gap:12px;justify-content:center;margin:28px auto 10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 23px;background:#19242e;border:1px solid #ffffff20;border-radius:13px;font-weight:600;font-size:15px;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.primary,.primary:hover{color:#062b25;background:var(--mint)}
+.primary:hover{background:#a4ffe8}
+small,footer,.hint{font-size:13px;color:var(--muted)}
+.choice{background:#10191f;border:1px solid #ffffff26;width:fit-content;padding:4px;border-radius:12px;gap:3px}
+.choice button{padding:8px 18px;border-radius:8px;font-weight:600;color:#b3c2ce;font-size:14px}
+.choice button[aria-pressed=true]{background:#274841;color:#96ffe4}
+.bar{justify-content:space-between;margin:0 0 12px;gap:10px}
+.frame{border:1px solid #ffffff25;border-radius:20px;background:#1b2029;overflow:hidden;box-shadow:0 28px 60px #0004}
+.address{height:42px;background:#232e39;gap:6px;padding:0 18px;color:#aabac8;font:12px monospace}
+.address i{width:9px;height:9px;border-radius:50%;background:#677685}.address span{margin:auto;transform:translateX(-20px)}
+.mail{display:flex;height:345px;gap:10px;padding:14px;background:linear-gradient(120deg,#1c2c43,#10171e);font-size:13px;line-height:1.3}
+aside{width:16%;color:#c5d1df;display:grid;align-content:start;gap:5px}
+aside b,aside span{padding:9px;border-radius:8px}
+aside b{font-size:16px}aside span:first-of-type{text-align:center;background:#338fcc;color:white}aside span:nth-of-type(2){background:#ffffff18}
+.inbox,.rail{background:#1b1f26;border-radius:11px;overflow:hidden}
+.inbox{flex:1;min-width:0}
+.search{background:#ffffff10;color:#aab3be;border-radius:8px;padding:8px 10px;margin:10px}
+.mailrow{display:grid;grid-template-columns:24px 20% 1fr 40px;align-items:center;gap:12px;height:44px;padding:0 14px;border-top:1px solid #ffffff11}
+.mailrow span,.mailrow strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mailrow span,.mailrow time{color:#bcc6ce}.mailrow time{font-size:11px;text-align:right}
+.mailrow i{border-radius:50%;color:#101d27;font:700 12px/24px Arial;text-align:center}
+.rail,.banner{position:relative;isolation:isolate}
+.rail{width:23%;background:linear-gradient(160deg,#423075,#936fcd 62%,#eec1a3);padding:20px}
+.rail svg{position:absolute;bottom:0;left:0;width:100%;z-index:-1}
+.rail b{display:block;font-size:clamp(18px,2.2vw,28px);letter-spacing:-.04em;line-height:1.1;margin-top:10px}
+.rail small,.banner small{font-size:10px;color:inherit;opacity:.85}
+.banner{margin:10px;padding:8px 14px;border-radius:8px;background:linear-gradient(101deg,#653a30,#b9604a);height:75px}
+.banner:after{content:"−30%";position:absolute;right:5%;top:8px;transform:rotate(-8deg);font:bold 46px Arial;color:#ffd58a}
+.banner b{display:block;font-size:18px;margin-top:4px}
+.clean .rail,.clean .banner{display:none}
+.clean .inbox{box-shadow:0 0 0 1px #6df7d42b}
+.hint{text-align:center;margin-top:12px}
+section.guide{margin:85px 0 62px}
+h2{font-size:clamp(30px,4vw,46px);line-height:1.1;letter-spacing:-.045em}
+.guidehead{gap:20px;flex-wrap:wrap;margin-bottom:24px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}
+.illus{min-height:130px;border-radius:10px;background:linear-gradient(140deg,#223540,#112128);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;margin-bottom:22px;padding:12px;text-align:center}
+.illus svg{width:65px;height:58px}
+.illus>span,.copy{font-size:13px;border:1px solid #ffffff30;border-radius:9px;padding:7px 10px;background:#13202b}
+.copy{color:var(--mint);font:13px monospace}
+.toggle:after{content:"";display:inline-block;width:26px;height:14px;border-radius:20px;background:radial-gradient(circle at 19px 7px,#102823 4px,transparent 5px),var(--mint);vertical-align:middle;margin-left:10px}
+h3{font-size:19px;letter-spacing:-.5px}
+h3 em{font:14px monospace;margin-right:9px}
+.step p,details p{color:var(--muted);font-size:15px;margin-top:9px}
+.step a,details a{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+code{font-size:13px;overflow-wrap:anywhere}
+.faq{margin:0 auto 64px;max-width:880px}
+details{padding:20px 0;border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-size:18px;font-weight:600;letter-spacing:-.3px}
+footer{border-top:1px solid var(--line);padding:26px 0;flex-wrap:wrap;gap:10px}
+@media(max-width:830px){.steps{grid-template-columns:1fr}.guidehead{justify-content:center}.step{display:grid;grid-template-columns:38% 1fr;gap:16px;align-items:center}.illus{margin:0}.rail{padding:14px}.banner:after{font-size:29px;top:17px}.mail aside{display:none}}
+@media(max-width:580px){nav a:first-child{display:none}header{height:66px}.brand{font-size:16px;gap:6px}.hero{padding:43px 0 26px}.hero h1{font-size:42px}.actions{display:grid}.btn{padding:13px 18px}.bar{justify-content:center}.bar small{display:none}.mail{padding:6px;gap:5px;height:264px}.rail{width:27%;padding:8px}.rail b{font-size:14px;overflow-wrap:anywhere}.mailrow{grid-template-columns:21px 1fr;gap:0 7px;height:44px;padding:5px 8px;font-size:11px}.mailrow i{grid-row:span 2;line-height:21px}.mailrow time,.banner:after{display:none}.banner{margin:5px;height:59px;padding:5px 9px}.banner b{font-size:13px}.search{margin:6px}.address{height:32px}.step{display:block}.illus{margin-bottom:16px}.guidehead{flex-direction:column}.choice button{padding:8px 13px}.frame{border-radius:14px}section.guide{margin:54px 0 35px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="#"><img src="extension/icons/48.png" width="36" height="36" alt="">Yandex Mail Cleaner</a><nav><a href="#install">Как установить</a><a href="https://github.com/hemophilia112/Yandex-Mail-Cleaner">GitHub <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></nav></header>
+<main>
+<section class="hero">
+<div class="version">Версия 4.0.0 &nbsp; · &nbsp; Бесплатно</div>
+<h1>Яндекс Почта<br><em>без баннеров</em></h1>
+<p>Скрой рекламу под поиском и справа. Список писем займёт всю доступную ширину окна.</p>
+<div class="actions"><a class="btn primary" href="dist/Yandex-Mail-Cleaner.zip" download id="download"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Скачать расширение</a>
+<a class="btn" href="https://raw.githubusercontent.com/hemophilia112/Yandex-Mail-Cleaner/main/Yandex-Mail-Cleaner.user.js">Установить через Tampermonkey <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></div>
+<small>Chrome и Brave на компьютере &nbsp; · &nbsp; ZIP для ручной установки</small>
+</section>
+<section aria-label="Сравнение интерфейса">
+<div class="bar"><small>Демонстрация на вымышленных письмах</small><div class="choice" id="compare"><button aria-pressed="false">До</button><button aria-pressed="true">После</button></div></div>
+<div class="frame"><div class="address"><i></i><i></i><i></i><span>mail.yandex.ru</span></div>
+<div class="mail clean" id="mail" aria-hidden="true">
+<aside><b>Почта</b><span>Написать</span><span>Входящие</span><span>Отправленные</span><span>Черновики</span><span>Мои папки</span></aside>
+<div class="inbox"><div class="search"><svg width="14" height="14" viewBox="0 0 20 20" stroke="currentColor" fill="none" stroke-width="2"><circle cx="8" cy="8" r="6"/><path d="m12 12 6 6"/></svg>　Поиск по почте</div><div class="banner"><small>Реклама</small><b>Скидки на наушники</b></div><div id="rows"></div></div>
+<div class="rail"><small>Реклама</small><b>Выходные<br>в горах</b>
+<svg viewBox="0 0 240 235"><circle cx="155" cy="94" r="56" fill="#ffd391"/><path fill="#79578e" d="M0 143 74 66 196 225 240 175V235H0Z"/><path fill="#ffded7" d="m42 100 32-34 37 48-36-21-9 17-5-15Z"/><path fill="#463b77" d="M0 194 66 159 96 178 202 102 240 149V235H0Z"/><path fill="#282848" d="M0 156 80 195 146 201 240 165V235H0Z"/></svg></div>
+</div></div><p class="hint" id="caption" aria-live="polite">Оба баннера скрыты. Для писем и тем стало больше места.</p></section>
+<section class="guide" id="install">
+<div class="guidehead"><h2>Установка за три шага</h2><div class="choice" id="browser"><button aria-pressed="true">Chrome</button><button aria-pressed="false">Brave</button></div></div>
+<div class="steps">
+<div class="step"><div class="illus"><svg viewBox="0 0 76 60"><path d="M4 12Q4 5 11 5H29L39 15H65Q72 15 72 22V52H4Z" fill="#2f9285"/><path d="M2 21H74L69 54H7Z" fill="#6df7d4"/><path d="M38 25V45M30 37L38 45L46 37" fill="none" stroke="#14352d" stroke-width="4"/></svg><code>Yandex-Mail-Cleaner.zip</code></div>
+<div><h3><em>01</em>Распакуй ZIP</h3><p><a href="dist/Yandex-Mail-Cleaner.zip" download>Скачай архив</a> и распакуй в постоянную папку. Внутри должен быть <code>manifest.json</code>.</p></div></div>
+<div class="step"><div class="illus"><button class="copy" id="copy" aria-label="Скопировать адрес настроек"><span id="url">chrome://extensions</span> <svg width="14" height="14" viewBox="0 0 18 18" fill="none" stroke="currentColor"><rect x="2" y="6" width="10" height="11" rx="2"/><path d="M6 4V2h10v11h-2"/></svg></button><small id="feedback" aria-live="polite">Нажми, чтобы скопировать</small></div>
+<div><h3><em>02</em>Открой расширения</h3><p>Вставь адрес в адресную строку браузера и нажми Enter. Включи «Режим разработчика».</p></div></div>
+<div class="step"><div class="illus"><span class="toggle">Режим разработчика</span><span>Загрузить распакованное…</span></div>
+<div><h3><em>03</em>Выбери папку</h3><p>Нажми «Загрузить распакованное расширение» и выбери папку из первого шага. Обнови <a href="https://mail.yandex.ru/" target="_blank" rel="noopener">Яндекс Почту</a>.</p></div></div>
+</div>
+<p class="hint">Не удаляй папку после установки. Если уже используешь скрипт, отключи его в Tampermonkey.</p>
+</section>
+<section class="faq" aria-label="Частые вопросы">
+<details><summary>У меня есть Tampermonkey. Как установить скрипт?</summary><p>Разреши пользовательские скрипты в настройках Tampermonkey. Затем <a href="https://raw.githubusercontent.com/hemophilia112/Yandex-Mail-Cleaner/main/Yandex-Mail-Cleaner.user.js">открой скрипт</a> и подтверди установку. Если появился текст, скопируй его целиком в новый скрипт и нажми Ctrl + S. Обнови Почту. ZIP в этом случае не нужен.</p></details>
+<details><summary>Где менять настройки?</summary><p>В меню расширений нажми Yandex Mail Cleaner. Можно отдельно отключить скрытие верхнего баннера, правой колонки и акций Диска. Версия для Tampermonkey работает без этого меню.</p></details>
+<details><summary>Что происходит с моими письмами?</summary><p>Фильтр работает на mail.yandex.ru и меняет отображение страницы. Он не отправляет переписку на внешние серверы. Настройки расширения хранятся в браузере. Рекламные запросы могут продолжать загружаться.</p></details>
+<details><summary>Как обновить расширение?</summary><p>Скачай свежий ZIP, замени файлы в той же папке и нажми значок перезагрузки на карточке расширения. Обнови вкладку Почты. Если баннеры остались, <a href="https://github.com/hemophilia112/Yandex-Mail-Cleaner/issues">сообщи об этом на GitHub</a>, скрыв на скриншоте личные данные.</p></details>
+</section>
+</main>
+<footer><span>Yandex Mail Cleaner · Frenzy!</span><span>Независимый проект. Не связан с Яндексом.</span></footer>
+<script>
+const get=id=>document.getElementById(id);
+const letters=[
+['Студия','Финальный микс — версия для наушников','12:45','#74e3c7'],
+['Алиса','Фотографии с прогулки по набережной','12:12','#ffb388'],
+['Книжный клуб','Встречаемся в четверг вечером','11:24','#bca0ff'],
+['Дизайн','Новые иконки для тёмной темы','10:08','#8bc7ff'],
+['Михаил','Расписание репетиций на январь','09:51','#f2ce71'],
+['Галерея','Билеты на выставку графики','09:33','#f5a3d1']];
+for(const [from,subject,time,color] of letters){
+ const row=document.createElement('div'); row.className='mailrow';
+ for(const [tag,value] of [['i',from[0]],['strong',from],['span',subject],['time',time]]){
+ const part=document.createElement(tag);part.textContent=value;if(tag==='i')part.style.background=color;row.append(part)}
+ get('rows').append(row)
+}
+function choice(id,fn){
+ const list=[...get(id).querySelectorAll('button')];
+ list.forEach((button,i)=>button.onclick=()=>{list.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));fn(i)});
+}
+choice('compare',after=>{
+ get('mail').classList.toggle('clean',!!after);
+ get('caption').textContent=after?'Оба баннера скрыты. Для писем и тем стало больше места.':'Реклама занимает место под поиском и справа от писем.';
+});
+choice('browser',brave=>{get('url').textContent=(brave?'brave':'chrome')+'://extensions';get('feedback').textContent='Нажми, чтобы скопировать'});
+if(navigator.brave)get('browser').lastElementChild.click();
+get('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(get('url').textContent);get('feedback').textContent='Скопировано · вставь в адресную строку'}
+ catch{const range=document.createRange();range.selectNodeContents(get('url'));const selection=getSelection();selection.removeAllRanges();selection.addRange(range);get('feedback').textContent='Нажми Ctrl + C'}
+};
+get('download').onclick=()=>get('install').scrollIntoView();
+</script>
+</body></html>
