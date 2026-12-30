@@ -1,7 +1,9 @@
 // ==UserScript==
 // @name         MailClean
+// @name:ru      MailClean для Яндекс Почты
+// @name:en      MailClean for Yandex Mail
 // @namespace    http://tampermonkey.net/
-// @version      3.3
+// @version      3.3.1
 // @description  Скрывает верхний баннер и правую рекламную колонку Яндекс Почты.
 // @author       Frenzy!
 // @match        https://mail.yandex.ru/*
@@ -65,7 +67,7 @@
       document.body.append(badge);
     }
     if (!badge.isConnected) document.body.append(badge);
-    badge.textContent = "MailClean 3.3 · " + s + " · Отменить";
+    badge.textContent = "MailClean для Яндекс Почты · " + s + " · Отменить";
     clearTimeout(timeout);
     timeout = setTimeout(() => badge.remove(), 12000);
   }
